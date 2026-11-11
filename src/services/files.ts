@@ -1,6 +1,7 @@
 import type { AdbSession } from '../adb/session';
 import { ShellService } from './shell';
 import { AdbSync } from '../adb/sync';
+import { saveRemoteFile } from './download';
 
 export interface FileEntry {
   name: string;
@@ -166,25 +167,13 @@ export class FilesService {
   }
 
   /**
-   * Downloads a file via Sync pull and triggers browser download
+   * Downloads a file via Sync pull, streaming to disk when supported
    */
-  async downloadFile(
+  downloadFile(
     remotePath: string,
     fileName: string,
     onProgress?: (received: number) => void
   ): Promise<void> {
-    const bytes = await this.sync.pull(remotePath, onProgress);
-    const blob = new Blob([bytes as any]);
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 60000);
+    return saveRemoteFile(this.sync, remotePath, fileName, onProgress);
   }
 }

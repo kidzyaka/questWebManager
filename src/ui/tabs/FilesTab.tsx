@@ -148,6 +148,7 @@ export const FilesTab: React.FC = () => {
     try {
       await filesService.downloadFile(entry.path, entry.name);
     } catch (err: any) {
+      if (err.name === 'AbortError') return; // Save dialog dismissed
       alert(`Download failed: ${err.message}`);
     }
   };

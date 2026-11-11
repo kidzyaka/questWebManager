@@ -87,6 +87,44 @@ function parseHeader(headerBytes: Uint8Array): { id: string; arg: number } {
   return { id, arg };
 }
 
+/** Max size of one in-memory Blob segment when pulling into a Blob */
+const SEGMENT_SIZE = 32 * 1024 * 1024;
+/** Write granularity when streaming to disk; 64 KB writes would be needlessly slow */
+const WRITE_BATCH_SIZE = 4 * 1024 * 1024;
+
+/**
+ * Coalesces small sync DATA chunks (<= 64 KB) into larger contiguous buffers
+ * of roughly `limit` bytes before passing them to `sink`.
+ */
+class ChunkBatcher {
+  private chunks: Uint8Array[] = [];
+  private size = 0;
+
+  constructor(
+    private limit: number,
+    private sink: (bytes: Uint8Array) => void | Promise<void>
+  ) {}
+
+  async add(chunk: Uint8Array): Promise<void> {
+    this.chunks.push(chunk);
+    this.size += chunk.length;
+    if (this.size >= this.limit) await this.flush();
+  }
+
+  async flush(): Promise<void> {
+    if (this.size === 0) return;
+    const out = new Uint8Array(this.size);
+    let offset = 0;
+    for (const c of this.chunks) {
+      out.set(c, offset);
+      offset += c.length;
+    }
+    this.chunks = [];
+    this.size = 0;
+    await this.sink(out);
+  }
+}
+
 export class AdbSync {
   constructor(private session: AdbSession) {}
 
@@ -181,13 +219,16 @@ export class AdbSync {
   }
 
   /**
-   * Pulls a file from remote path into memory
+   * Pulls a file from remote path, handing each DATA chunk to `onChunk` as it
+   * arrives. Nothing is accumulated here, so arbitrarily large files can be
+   * streamed without hitting ArrayBuffer/Blob size limits.
    */
-  async pull(
+  async pullChunks(
     remotePath: string,
+    onChunk: (chunk: Uint8Array) => void | Promise<void>,
     onProgress?: (received: number) => void,
     signal?: AbortSignal
-  ): Promise<Uint8Array> {
+  ): Promise<number> {
     if (signal?.aborted) {
       throw new DOMException('The user aborted a request.', 'AbortError');
     }
@@ -206,7 +247,6 @@ export class AdbSync {
       await stream.write(packet);
 
       // 2. Read DATA chunks until DONE
-      const chunks: Uint8Array[] = [];
       let totalReceived = 0;
 
       while (true) {
@@ -219,7 +259,7 @@ export class AdbSync {
 
         if (id === 'DATA') {
           const chunk = await reader.readExact(arg);
-          chunks.push(chunk);
+          await onChunk(chunk);
           totalReceived += chunk.length;
           onProgress?.(totalReceived);
         } else if (id === 'DONE') {
@@ -233,15 +273,7 @@ export class AdbSync {
         }
       }
 
-      // Assemble chunks
-      const result = new Uint8Array(totalReceived);
-      let offset = 0;
-      for (const c of chunks) {
-        result.set(c, offset);
-        offset += c.length;
-      }
-
-      return result;
+      return totalReceived;
     } finally {
       try {
         await stream.write(makeHeader('QUIT', 0));
@@ -249,6 +281,51 @@ export class AdbSync {
       } catch (e) {
         console.warn('Error closing sync stream:', e);
       }
+    }
+  }
+
+  /**
+   * Pulls a file into a Blob. Chunks are folded into intermediate Blob
+   * segments so no single ArrayBuffer grows beyond SEGMENT_SIZE; the browser
+   * is then free to page large blobs to disk instead of holding them in the JS heap.
+   */
+  async pullBlob(
+    remotePath: string,
+    type = '',
+    onProgress?: (received: number) => void,
+    signal?: AbortSignal
+  ): Promise<Blob> {
+    const segments: Blob[] = [];
+    const batch = new ChunkBatcher(SEGMENT_SIZE, (bytes) => {
+      segments.push(new Blob([bytes as BlobPart]));
+    });
+
+    await this.pullChunks(remotePath, (chunk) => batch.add(chunk), onProgress, signal);
+    await batch.flush();
+
+    return new Blob(segments, { type });
+  }
+
+  /**
+   * Streams a file straight into a writable (e.g. a File System Access API
+   * handle on the user's disk). On failure or abort the writable is aborted
+   * so no truncated file is left behind.
+   */
+  async pullToWritable(
+    remotePath: string,
+    writable: FileSystemWritableFileStream,
+    onProgress?: (received: number) => void,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const batch = new ChunkBatcher(WRITE_BATCH_SIZE, (bytes) => writable.write(bytes as BufferSource));
+
+    try {
+      await this.pullChunks(remotePath, (chunk) => batch.add(chunk), onProgress, signal);
+      await batch.flush();
+      await writable.close();
+    } catch (err) {
+      await writable.abort().catch(() => {});
+      throw err;
     }
   }
 }

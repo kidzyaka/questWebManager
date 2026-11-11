@@ -22,6 +22,7 @@ import {
 import { useStore } from '../../app/store';
 import type { MediaItem } from '../../services/media';
 import { formatFileSize } from '../../services/files';
+import { triggerBrowserDownload } from '../../services/download';
 
 type ViewMode = 'grid' | 'list';
 type MediaFilter = 'all' | 'photo' | 'video';
@@ -32,24 +33,6 @@ interface DownloadProgressState {
   total: number;
   percent: number;
   controller: AbortController;
-}
-
-/**
- * Triggers browser download without revoking the blob URL prematurely.
- */
-function triggerBrowserDownload(blobOrUrl: Blob | string, fileName: string) {
-  const url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    if (typeof blobOrUrl !== 'string') {
-      URL.revokeObjectURL(url);
-    }
-  }, 60000);
 }
 
 export const MediaTab: React.FC = () => {

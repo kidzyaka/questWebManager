@@ -1,6 +1,7 @@
 import type { AdbSession } from '../adb/session';
 import { ShellService } from './shell';
 import { AdbSync } from '../adb/sync';
+import { saveRemoteFile } from './download';
 
 export interface MediaItem {
   name: string;
@@ -158,7 +159,6 @@ export class MediaService {
     onProgress?: (received: number) => void,
     signal?: AbortSignal
   ): Promise<Blob> {
-    const bytes = await this.sync.pull(remotePath, onProgress, signal);
     const ext = getExt(remotePath);
     let mime = 'application/octet-stream';
 
@@ -173,28 +173,18 @@ export class MediaService {
     else if (ext === 'mov') mime = 'video/quicktime';
     else if (ext === 'avi') mime = 'video/x-msvideo';
 
-    return new Blob([bytes as any], { type: mime });
+    return this.sync.pullBlob(remotePath, mime, onProgress, signal);
   }
 
   /**
-   * Downloads a file and triggers browser download.
+   * Saves a file to the user's computer, streaming to disk when supported.
    */
-  async downloadFile(
+  downloadFile(
     remotePath: string,
     fileName: string,
     onProgress?: (received: number) => void,
     signal?: AbortSignal
   ): Promise<void> {
-    const blob = await this.pullAsBlob(remotePath, onProgress, signal);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 60000);
+    return saveRemoteFile(this.sync, remotePath, fileName, onProgress, signal);
   }
 }
