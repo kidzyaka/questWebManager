@@ -7,7 +7,6 @@ import {
   Activity,
   CheckCircle2,
   Info,
-  Usb,
   ShieldAlert,
   AlertTriangle,
   Image,
@@ -20,6 +19,7 @@ import { AppsTab } from '../ui/tabs/AppsTab';
 import { SettingsTab } from '../ui/tabs/SettingsTab';
 import { MediaTab } from '../ui/tabs/MediaTab';
 import { Alert, Button, Card, NavItem, NavSection, StatusDot, cn, type Tone } from '../ui/kit';
+import { Headset3D } from '../ui/headset';
 
 type NavEntry = { id: TabType; label: string; icon: React.ReactNode };
 
@@ -134,16 +134,21 @@ export const App: React.FC = () => {
           <Card padding="none" className="max-w-2xl mx-auto mt-6 p-8">
             <div
               className={cn(
-                'flex flex-col items-center justify-center p-10 border rounded-card mb-8 transition-colors',
+                'flex flex-col items-center justify-center px-10 pb-10 pt-2 border rounded-card mb-8 transition-colors duration-500 overflow-hidden',
                 status === 'authorizing'
                   ? 'bg-warning/[0.06] border-warning/25'
                   : 'bg-canvas/60 border-line',
               )}
             >
+              {/* Stays mounted across states so the model eases between them */}
+              <Headset3D state={status} className="w-full max-w-md h-60 -mb-2" />
+
               {status === 'authorizing' ? (
                 <>
-                  <ShieldAlert className="w-10 h-10 mb-4 text-warning animate-pulse" />
-                  <p className="font-medium text-base text-fg-strong mb-1">Check your Headset</p>
+                  <p className="font-medium text-base text-fg-strong mb-1 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-warning" />
+                    Check your Headset
+                  </p>
                   <p className="text-xs text-warning/80 text-center max-w-sm">
                     Please put on your headset and accept the{' '}
                     <strong>"Allow USB debugging"</strong> prompt to continue.
@@ -151,9 +156,6 @@ export const App: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <div className="w-16 h-16 mb-5 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                    <Usb className="w-7 h-7" />
-                  </div>
                   <p className="font-medium text-base text-fg-strong mb-1">
                     {status === 'connecting' ? 'Connecting...' : 'Waiting for connection'}
                   </p>
