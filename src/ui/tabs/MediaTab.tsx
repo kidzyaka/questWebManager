@@ -23,6 +23,7 @@ import { useStore } from '../../app/store';
 import type { MediaItem } from '../../services/media';
 import { formatFileSize } from '../../services/files';
 import { triggerBrowserDownload } from '../../services/download';
+import { Button } from '../kit';
 
 type ViewMode = 'grid' | 'list';
 type MediaFilter = 'all' | 'photo' | 'video';
@@ -319,29 +320,29 @@ export const MediaTab: React.FC = () => {
     <div className="space-y-4">
       {/* Header Stats */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg">
-          <Camera className="w-4 h-4 text-neutral-400" />
-          <span className="text-xs text-neutral-300 font-medium">{photoCount} Photos</span>
+        <div className="flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-lg">
+          <Camera className="w-4 h-4 text-fg-muted" />
+          <span className="text-xs text-fg-secondary font-medium">{photoCount} Photos</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg">
-          <Film className="w-4 h-4 text-neutral-400" />
-          <span className="text-xs text-neutral-300 font-medium">{videoCount} Videos</span>
+        <div className="flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-lg">
+          <Film className="w-4 h-4 text-fg-muted" />
+          <span className="text-xs text-fg-secondary font-medium">{videoCount} Videos</span>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 border border-neutral-800 p-3 rounded-xl shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface border border-line p-3 rounded-card shadow-card">
         {/* Filter */}
         <div className="flex items-center gap-1.5">
-          <Filter className="w-3.5 h-3.5 text-neutral-500" />
+          <Filter className="w-3.5 h-3.5 text-fg-subtle" />
           {(['all', 'photo', 'video'] as MediaFilter[]).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={`px-2.5 py-1 text-xs rounded-lg transition-colors ${
                 filter === f
-                  ? 'bg-neutral-800 text-white font-medium border border-neutral-700'
-                  : 'text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200'
+                  ? 'bg-raised text-fg-strong font-medium border border-line-strong'
+                  : 'text-fg-muted hover:bg-raised/60 hover:text-fg'
               }`}
             >
               {f === 'all' ? 'All' : f === 'photo' ? 'Photos' : 'Videos'}
@@ -351,13 +352,13 @@ export const MediaTab: React.FC = () => {
 
         {/* View + Refresh */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-neutral-950 border border-neutral-800 rounded-lg overflow-hidden">
+          <div className="flex items-center bg-canvas border border-line rounded-lg overflow-hidden">
             <button
               onClick={() => setViewMode('grid')}
               className={`p-1.5 transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-neutral-800 text-white'
-                  : 'text-neutral-500 hover:text-neutral-300'
+                  ? 'bg-raised text-fg-strong'
+                  : 'text-fg-subtle hover:text-fg-secondary'
               }`}
             >
               <Grid3X3 className="w-3.5 h-3.5" />
@@ -366,8 +367,8 @@ export const MediaTab: React.FC = () => {
               onClick={() => setViewMode('list')}
               className={`p-1.5 transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-neutral-800 text-white'
-                  : 'text-neutral-500 hover:text-neutral-300'
+                  ? 'bg-raised text-fg-strong'
+                  : 'text-fg-subtle hover:text-fg-secondary'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -377,34 +378,34 @@ export const MediaTab: React.FC = () => {
           <button
             onClick={loadMedia}
             title="Rescan media"
-            className="p-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 rounded-lg border border-neutral-700 transition-colors"
+            className="p-2 bg-raised hover:bg-overlay text-fg-secondary rounded-lg border border-line-strong transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-neutral-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-fg-muted' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="p-3.5 bg-red-950/40 border border-red-900/40 rounded-xl text-red-400 text-xs flex items-center gap-2">
+        <div className="p-3.5 bg-danger/10 border border-danger/25 rounded-card text-danger text-xs flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Content */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
         {loading && items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-neutral-500">
-            <RefreshCw className="w-6 h-6 animate-spin mb-3 text-neutral-400" />
+          <div className="flex flex-col items-center justify-center py-16 text-fg-subtle">
+            <RefreshCw className="w-6 h-6 animate-spin mb-3 text-fg-muted" />
             <p className="text-sm">Scanning media directories...</p>
-            <p className="text-xs text-neutral-600 mt-1">This may take a moment</p>
+            <p className="text-xs text-fg-faint mt-1">This may take a moment</p>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-neutral-500">
-            <Image className="w-8 h-8 mb-3 text-neutral-600" />
-            <p className="text-sm font-medium text-neutral-400">No media found</p>
-            <p className="text-xs text-neutral-600 mt-1">
+          <div className="flex flex-col items-center justify-center py-16 text-fg-subtle">
+            <Image className="w-8 h-8 mb-3 text-fg-faint" />
+            <p className="text-sm font-medium text-fg-muted">No media found</p>
+            <p className="text-xs text-fg-faint mt-1">
               {filter !== 'all'
                 ? `No ${filter === 'photo' ? 'photos' : 'videos'} found. Try changing the filter.`
                 : 'Take screenshots or record videos on your headset first.'}
@@ -416,7 +417,7 @@ export const MediaTab: React.FC = () => {
             {filteredItems.map((item) => (
               <div
                 key={item.path}
-                className="group relative aspect-video bg-neutral-950 rounded-lg overflow-hidden cursor-pointer hover:ring-2 hover:ring-neutral-600 transition-all border border-neutral-800/80"
+                className="group relative aspect-video bg-canvas rounded-lg overflow-hidden cursor-pointer hover:ring-2 hover:ring-accent/60 transition-all border border-line/80"
                 onClick={() => openPreview(item)}
                 onMouseEnter={() => {
                   if (item.type === 'photo' && !thumbCache.current.has(item.path)) {
@@ -435,13 +436,13 @@ export const MediaTab: React.FC = () => {
                   <div className="w-full h-full flex items-center justify-center">
                     {item.type === 'video' ? (
                       <div className="relative flex items-center justify-center">
-                        <Film className="w-8 h-8 text-neutral-700" />
-                        <Play className="w-4 h-4 text-neutral-500 absolute" />
+                        <Film className="w-8 h-8 text-fg-faint" />
+                        <Play className="w-4 h-4 text-fg-subtle absolute" />
                       </div>
                     ) : loadingThumbs.has(item.path) ? (
-                      <Loader2 className="w-5 h-5 text-neutral-600 animate-spin" />
+                      <Loader2 className="w-5 h-5 text-fg-faint animate-spin" />
                     ) : (
-                      <Image className="w-8 h-8 text-neutral-700" />
+                      <Image className="w-8 h-8 text-fg-faint" />
                     )}
                   </div>
                 )}
@@ -454,7 +455,7 @@ export const MediaTab: React.FC = () => {
                       startDirectDownload(item);
                     }}
                     title="Download to PC"
-                    className="p-1.5 bg-neutral-900/90 hover:bg-neutral-800 text-neutral-200 hover:text-white rounded-md border border-neutral-700 backdrop-blur-sm transition-colors shadow-md"
+                    className="p-1.5 bg-surface/90 hover:bg-raised text-fg hover:text-fg-strong rounded-md border border-line-strong backdrop-blur-sm transition-colors shadow-md"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </button>
@@ -463,11 +464,11 @@ export const MediaTab: React.FC = () => {
                 {/* Type badge (Top Right) */}
                 <div className="absolute top-1.5 right-1.5 pointer-events-none">
                   {item.type === 'video' ? (
-                    <span className="px-1.5 py-0.5 bg-blue-600/80 text-white text-[9px] font-medium rounded backdrop-blur-sm">
+                    <span className="px-1.5 py-0.5 bg-info/80 text-fg-strong text-[9px] font-medium rounded backdrop-blur-sm">
                       VIDEO
                     </span>
                   ) : (
-                    <span className="px-1.5 py-0.5 bg-emerald-600/80 text-white text-[9px] font-medium rounded backdrop-blur-sm">
+                    <span className="px-1.5 py-0.5 bg-success/80 text-fg-strong text-[9px] font-medium rounded backdrop-blur-sm">
                       PHOTO
                     </span>
                   )}
@@ -475,11 +476,11 @@ export const MediaTab: React.FC = () => {
 
                 {/* Overlay on hover */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2 pointer-events-none">
-                  <p className="text-[10px] text-white font-medium truncate">{item.name}</p>
+                  <p className="text-[10px] text-fg-strong font-medium truncate">{item.name}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[9px] text-neutral-400">{item.formattedSize}</span>
-                    <span className="text-[9px] text-neutral-500">•</span>
-                    <span className="text-[9px] text-neutral-400">{item.date}</span>
+                    <span className="text-[9px] text-fg-muted">{item.formattedSize}</span>
+                    <span className="text-[9px] text-fg-subtle">•</span>
+                    <span className="text-[9px] text-fg-muted">{item.date}</span>
                   </div>
                 </div>
               </div>
@@ -488,8 +489,8 @@ export const MediaTab: React.FC = () => {
         ) : (
           /* List View */
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-neutral-300">
-              <thead className="bg-neutral-950/60 text-[10px] uppercase tracking-wider text-neutral-500 border-b border-neutral-800">
+            <table className="w-full text-left text-xs text-fg-secondary">
+              <thead className="bg-canvas/60 text-[10px] uppercase tracking-wider text-fg-subtle border-b border-line">
                 <tr>
                   <th className="px-5 py-3">Name</th>
                   <th className="px-5 py-3 w-20">Type</th>
@@ -499,20 +500,20 @@ export const MediaTab: React.FC = () => {
                   <th className="px-5 py-3 w-24 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/60">
+              <tbody className="divide-y divide-line/60">
                 {filteredItems.map((item) => (
                   <tr
                     key={item.path}
-                    className="hover:bg-neutral-800/40 transition-colors group cursor-pointer"
+                    className="hover:bg-raised/40 transition-colors group cursor-pointer"
                     onClick={() => openPreview(item)}
                   >
                     <td className="px-5 py-2.5 flex items-center gap-2.5">
                       {item.type === 'photo' ? (
-                        <Image className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <Image className="w-4 h-4 text-success shrink-0" />
                       ) : (
-                        <Video className="w-4 h-4 text-blue-400 shrink-0" />
+                        <Video className="w-4 h-4 text-info shrink-0" />
                       )}
-                      <span className="font-medium text-neutral-200 group-hover:text-white transition-colors truncate max-w-sm">
+                      <span className="font-medium text-fg group-hover:text-fg-strong transition-colors truncate max-w-sm">
                         {item.name}
                       </span>
                     </td>
@@ -520,21 +521,21 @@ export const MediaTab: React.FC = () => {
                       <span
                         className={`px-1.5 py-0.5 text-[10px] font-medium rounded ${
                           item.type === 'photo'
-                            ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/40'
-                            : 'bg-blue-950/60 text-blue-400 border border-blue-900/40'
+                            ? 'bg-success/15 text-success border border-success/25'
+                            : 'bg-info/15 text-info border border-info/25'
                         }`}
                       >
                         {item.type === 'photo' ? 'Photo' : 'Video'}
                       </span>
                     </td>
-                    <td className="px-5 py-2.5 text-neutral-400 font-mono text-[11px]">
+                    <td className="px-5 py-2.5 text-fg-muted font-mono text-[11px]">
                       {item.formattedSize}
                     </td>
-                    <td className="px-5 py-2.5 text-neutral-500 text-[11px] whitespace-nowrap">
+                    <td className="px-5 py-2.5 text-fg-subtle text-[11px] whitespace-nowrap">
                       {item.date}
                     </td>
                     <td className="px-5 py-2.5">
-                      <div className="flex items-center gap-1 text-neutral-600 text-[11px] truncate max-w-[10rem]">
+                      <div className="flex items-center gap-1 text-fg-faint text-[11px] truncate max-w-[10rem]">
                         <Folder className="w-3 h-3 shrink-0" />
                         <span className="truncate">{getDir(item.path)}</span>
                       </div>
@@ -544,10 +545,10 @@ export const MediaTab: React.FC = () => {
                         onClick={() => startDirectDownload(item)}
                         disabled={activeDownload?.item.path === item.path}
                         title="Download to PC"
-                        className="p-1 hover:bg-neutral-800 text-neutral-400 hover:text-white disabled:opacity-50 rounded transition-colors"
+                        className="p-1 hover:bg-raised text-fg-muted hover:text-fg-strong disabled:opacity-50 rounded transition-colors"
                       >
                         {activeDownload?.item.path === item.path ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-neutral-200" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-fg" />
                         ) : (
                           <Download className="w-3.5 h-3.5" />
                         )}
@@ -563,34 +564,34 @@ export const MediaTab: React.FC = () => {
 
       {/* Standalone Direct Download Modal with Progress Bar */}
       {activeDownload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in p-4">
+          <div className="bg-surface border border-line rounded-card p-6 max-w-md w-full shadow-pop animate-pop-in space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Download className="w-5 h-5 text-neutral-300" />
+                <Download className="w-5 h-5 text-fg-secondary" />
                 <div>
-                  <h3 className="text-sm font-bold text-neutral-100">Downloading to PC</h3>
-                  <p className="text-xs text-neutral-400 truncate max-w-xs">{activeDownload.item.name}</p>
+                  <h3 className="text-sm font-bold text-fg">Downloading to PC</h3>
+                  <p className="text-xs text-fg-muted truncate max-w-xs">{activeDownload.item.name}</p>
                 </div>
               </div>
               <button
                 onClick={cancelDirectDownload}
-                className="text-neutral-500 hover:text-neutral-300 text-xs px-2 py-1 rounded bg-neutral-800"
+                className="text-fg-subtle hover:text-fg-secondary text-xs px-2 py-1 rounded bg-raised"
               >
                 Cancel
               </button>
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-neutral-400">
+              <div className="flex justify-between text-xs text-fg-muted">
                 <span>
                   {formatFileSize(activeDownload.received)} / {activeDownload.item.formattedSize}
                 </span>
-                <span className="font-mono text-neutral-200">{activeDownload.percent}%</span>
+                <span className="font-mono text-fg">{activeDownload.percent}%</span>
               </div>
-              <div className="w-full bg-neutral-950 rounded-full h-2.5 overflow-hidden border border-neutral-800">
+              <div className="w-full bg-canvas rounded-full h-2.5 overflow-hidden border border-line">
                 <div
-                  className="h-2.5 rounded-full bg-neutral-200 transition-all duration-150"
+                  className="h-2.5 rounded-full bg-accent transition-all duration-150"
                   style={{ width: `${activeDownload.percent}%` }}
                 />
               </div>
@@ -602,14 +603,14 @@ export const MediaTab: React.FC = () => {
       {/* Lightbox / Preview Modal */}
       {previewItem && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md animate-fade-in flex items-center justify-center p-4"
           onClick={closePreview}
         >
           {/* Close button */}
           <button
             onClick={closePreview}
             title="Close (Esc)"
-            className="absolute top-4 right-4 z-50 p-2 bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 rounded-lg border border-neutral-700 transition-colors"
+            className="absolute top-4 right-4 z-50 p-2 bg-surface/80 hover:bg-raised text-fg-secondary rounded-lg border border-line-strong transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -626,7 +627,7 @@ export const MediaTab: React.FC = () => {
                       navigatePreview(-1);
                     }}
                     title="Previous (Left Arrow)"
-                    className="absolute left-4 z-50 p-2 bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 rounded-lg border border-neutral-700 transition-colors"
+                    className="absolute left-4 z-50 p-2 bg-surface/80 hover:bg-raised text-fg-secondary rounded-lg border border-line-strong transition-colors"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -638,7 +639,7 @@ export const MediaTab: React.FC = () => {
                       navigatePreview(1);
                     }}
                     title="Next (Right Arrow)"
-                    className="absolute right-4 z-50 p-2 bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 rounded-lg border border-neutral-700 transition-colors"
+                    className="absolute right-4 z-50 p-2 bg-surface/80 hover:bg-raised text-fg-secondary rounded-lg border border-line-strong transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -654,30 +655,30 @@ export const MediaTab: React.FC = () => {
           >
             {/* Loading Screen with Real-Time Progress Bar */}
             {previewLoading ? (
-              <div className="flex flex-col items-center justify-center py-16 px-8 bg-neutral-900/90 rounded-2xl border border-neutral-800 max-w-md w-full shadow-2xl text-center">
-                <Loader2 className="w-8 h-8 text-neutral-300 animate-spin mb-4" />
-                <p className="text-sm font-semibold text-neutral-100 mb-1">
+              <div className="flex flex-col items-center justify-center py-16 px-8 bg-surface/90 rounded-2xl border border-line max-w-md w-full shadow-pop animate-pop-in text-center">
+                <Loader2 className="w-8 h-8 text-fg-secondary animate-spin mb-4" />
+                <p className="text-sm font-semibold text-fg mb-1">
                   Loading {previewItem.type === 'video' ? 'Video' : 'Photo'}...
                 </p>
-                <p className="text-xs text-neutral-400 truncate max-w-xs mb-4">
+                <p className="text-xs text-fg-muted truncate max-w-xs mb-4">
                   {previewItem.name}
                 </p>
 
                 {/* Progress bar */}
                 <div className="w-full space-y-1.5 mb-6">
-                  <div className="flex justify-between text-xs text-neutral-400">
+                  <div className="flex justify-between text-xs text-fg-muted">
                     <span>
                       {previewProgress
                         ? `${formatFileSize(previewProgress.received)} / ${previewItem.formattedSize}`
                         : previewItem.formattedSize}
                     </span>
-                    <span className="font-mono text-neutral-200">
+                    <span className="font-mono text-fg">
                       {previewProgress ? `${previewProgress.percent}%` : '0%'}
                     </span>
                   </div>
-                  <div className="w-full bg-neutral-950 rounded-full h-2.5 overflow-hidden border border-neutral-800">
+                  <div className="w-full bg-canvas rounded-full h-2.5 overflow-hidden border border-line">
                     <div
-                      className="h-2.5 rounded-full bg-neutral-200 transition-all duration-150"
+                      className="h-2.5 rounded-full bg-accent transition-all duration-150"
                       style={{ width: `${previewProgress?.percent || 0}%` }}
                     />
                   </div>
@@ -685,19 +686,19 @@ export const MediaTab: React.FC = () => {
 
                 {/* Loading Action Buttons */}
                 <div className="flex items-center gap-3">
-                  <button
+                  <Button
                     onClick={closePreview}
-                    className="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-medium rounded-lg border border-neutral-700 transition-colors"
+                    variant="secondary" size="sm"
                   >
                     Cancel
-                  </button>
+                  </Button>
 
                   <button
                     onClick={handlePreviewDownloadClick}
                     className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                       autoSaveWhenLoaded
-                        ? 'bg-neutral-800 text-neutral-300 border border-neutral-700'
-                        : 'bg-neutral-100 hover:bg-white text-neutral-950 shadow-sm'
+                        ? 'bg-raised text-fg-secondary border border-line-strong'
+                        : 'bg-accent hover:bg-accent-hover text-accent-fg shadow-sm'
                     }`}
                   >
                     {autoSaveWhenLoaded ? (
@@ -719,27 +720,27 @@ export const MediaTab: React.FC = () => {
                 <img
                   src={previewBlobUrl}
                   alt={previewItem.name}
-                  className="max-w-full max-h-[75vh] rounded-lg shadow-2xl object-contain"
+                  className="max-w-full max-h-[75vh] rounded-lg shadow-pop animate-pop-in object-contain"
                 />
               ) : (
                 <div className="relative max-w-full max-h-[75vh] flex flex-col items-center">
                   {videoError ? (
-                    <div className="flex flex-col items-center justify-center p-8 bg-neutral-900 border border-neutral-800 rounded-xl text-center max-w-md">
-                      <AlertCircle className="w-10 h-10 text-amber-400 mb-3" />
-                      <h4 className="text-sm font-semibold text-neutral-100 mb-1">
+                    <div className="flex flex-col items-center justify-center p-8 bg-surface border border-line rounded-card text-center max-w-md">
+                      <AlertCircle className="w-10 h-10 text-warning mb-3" />
+                      <h4 className="text-sm font-semibold text-fg mb-1">
                         Cannot play video in browser
                       </h4>
-                      <p className="text-xs text-neutral-400 mb-5 leading-relaxed">
+                      <p className="text-xs text-fg-muted mb-5 leading-relaxed">
                         This video format (often HEVC/H.265 recorded by Quest) cannot be decoded directly by your browser.
                         Download it to play in your local media player.
                       </p>
-                      <button
+                      <Button
                         onClick={handlePreviewDownloadClick}
-                        className="flex items-center gap-2 px-4 py-2 bg-neutral-100 hover:bg-white text-neutral-900 text-xs font-semibold rounded-lg shadow-md transition-colors"
+                        variant="primary"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download Video to PC</span>
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <video
@@ -747,7 +748,7 @@ export const MediaTab: React.FC = () => {
                       controls
                       autoPlay
                       onError={() => setVideoError(true)}
-                      className="max-w-full max-h-[75vh] rounded-lg shadow-2xl"
+                      className="max-w-full max-h-[75vh] rounded-lg shadow-pop animate-pop-in"
                     />
                   )}
                 </div>
@@ -755,10 +756,10 @@ export const MediaTab: React.FC = () => {
             ) : null}
 
             {/* Bottom Info & Action Bar */}
-            <div className="mt-3 flex items-center gap-4 px-4 py-2.5 bg-neutral-900/90 rounded-xl border border-neutral-800 shadow-xl max-w-xl w-full">
+            <div className="mt-3 flex items-center gap-4 px-4 py-2.5 bg-surface/90 rounded-card border border-line shadow-xl max-w-xl w-full">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-neutral-200 font-medium truncate">{previewItem.name}</p>
-                <div className="flex items-center gap-2 text-[11px] text-neutral-400 mt-0.5">
+                <p className="text-xs text-fg font-medium truncate">{previewItem.name}</p>
+                <div className="flex items-center gap-2 text-[11px] text-fg-muted mt-0.5">
                   <span>{previewItem.formattedSize}</span>
                   <span>•</span>
                   <span>{previewItem.date}</span>
@@ -770,15 +771,15 @@ export const MediaTab: React.FC = () => {
                 onClick={handlePreviewDownloadClick}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all shrink-0 ${
                   downloadSuccess
-                    ? 'bg-emerald-950/80 text-emerald-300 border-emerald-800'
+                    ? 'bg-success/20 text-success border-success/35'
                     : autoSaveWhenLoaded
-                    ? 'bg-neutral-800 text-neutral-300 border-neutral-700'
-                    : 'bg-neutral-100 hover:bg-white text-neutral-900 border-transparent shadow-sm'
+                    ? 'bg-raised text-fg-secondary border-line-strong'
+                    : 'bg-accent hover:bg-accent-hover text-accent-fg border-transparent shadow-sm'
                 }`}
               >
                 {downloadSuccess ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-success" />
                     <span>Saved!</span>
                   </>
                 ) : autoSaveWhenLoaded ? (

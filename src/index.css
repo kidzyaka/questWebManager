@@ -1,3 +1,84 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Design tokens.
+ * Colors are stored as space-separated RGB channels so Tailwind's opacity
+ * modifiers keep working: `bg-accent/10`, `border-danger/30`, etc.
+ * Map: tailwind.config.js -> theme.extend.colors.
+ */
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* Surfaces, from the page background up to hovered controls */
+    --canvas: 9 10 14;
+    --surface: 16 18 24;
+    --raised: 24 27 35;
+    --overlay: 34 38 49;
+
+    /* Borders */
+    --line: 35 39 50;
+    --line-strong: 50 55 70;
+
+    /* Text, strongest to faintest */
+    --fg-strong: 255 255 255;
+    --fg: 230 232 239;
+    --fg-secondary: 194 198 210;
+    --fg-muted: 152 158 175;
+    --fg-subtle: 106 112 130;
+    --fg-faint: 72 77 93;
+
+    /* Brand accent — cool periwinkle, reads as "spatial / VR" without neon */
+    --accent: 124 140 255;
+    --accent-hover: 150 164 255;
+    --accent-fg: 10 12 28;
+
+    /* Status */
+    --success: 52 211 153;
+    --warning: 251 191 36;
+    --danger: 248 113 113;
+    --danger-solid: 220 38 38;
+    --info: 96 165 250;
+
+    /* Radii & elevation */
+    --radius-card: 0.875rem;
+    --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-pop: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(var(--line) / 1);
+  }
+
+  html,
+  body {
+    @apply bg-canvas text-fg antialiased;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.35);
+    color: rgb(var(--fg-strong));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.7);
+    outline-offset: 2px;
+  }
+
+  /* Thin, theme-aware scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
+  }
+}
+
+@layer utilities {
+  /* Soft accent glow behind the page — gives depth without images */
+  .bg-app-glow {
+    background-image:
+      radial-gradient(60rem 30rem at 70% -10%, rgb(var(--accent) / 0.09), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 100%, rgb(var(--accent) / 0.04), transparent 60%);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

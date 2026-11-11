@@ -12,6 +12,22 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useStore } from '../../app/store';
+import { Badge, Button, Card, CardHeader, Modal, Progress, StatusDot, cn } from '../kit';
+
+const InfoTile: React.FC<{ icon: React.ReactNode; label: string; value: string; mono?: boolean }> = ({
+  icon,
+  label,
+  value,
+  mono,
+}) => (
+  <Card tone="inset" padding="none" className="p-3.5">
+    <div className="flex items-center gap-2 text-xs text-fg-subtle mb-1 [&>svg]:w-3.5 [&>svg]:h-3.5">
+      {icon}
+      {label}
+    </div>
+    <p className={cn('text-sm font-semibold text-fg truncate', mono && 'font-mono')}>{value}</p>
+  </Card>
+);
 
 export const StatusTab: React.FC = () => {
   const {
@@ -34,184 +50,126 @@ export const StatusTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Device Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-900 border border-neutral-800 p-6 rounded-xl shadow-sm">
+      <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-neutral-100">
+            <h2 className="text-xl font-bold text-fg-strong">
               {systemInfo?.model || 'Meta Quest Device'}
             </h2>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-950/40 border border-emerald-800/60 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)] animate-pulse"></span>
-              <span className="text-xs font-medium text-emerald-400">Connected</span>
-            </div>
+            <Badge tone="success">
+              <StatusDot tone="success" pulse className="w-1.5 h-1.5" />
+              Connected
+            </Badge>
           </div>
-          <p className="text-xs text-neutral-400 mt-1 font-mono">{deviceInfo}</p>
+          <p className="text-xs text-fg-muted mt-1 font-mono">{deviceInfo}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={() => fetchStats()}
             disabled={isLoadingStats}
-            className="flex items-center gap-2 px-3.5 py-2 bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-medium rounded-lg border border-neutral-700 transition-colors"
+            icon={<RefreshCw className={cn('w-3.5 h-3.5', isLoadingStats && 'animate-spin')} />}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingStats ? 'animate-spin text-neutral-300' : ''}`} />
             Refresh
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="danger-ghost"
             onClick={() => setShowRebootModal(true)}
             disabled={isRebooting}
-            className="flex items-center gap-2 px-3.5 py-2 bg-neutral-800 hover:bg-red-950/60 hover:border-red-900/50 hover:text-red-300 border border-neutral-700 text-neutral-300 text-xs font-medium rounded-lg transition-colors"
+            icon={<Power className="w-3.5 h-3.5" />}
           >
-            <Power className="w-3.5 h-3.5" />
             Reboot
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
 
-      {/* Grid of Metric Cards */}
+      {/* Metric cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Battery Card */}
-        <div className="bg-neutral-900 border border-neutral-800 p-6 rounded-xl shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5 text-neutral-300 font-medium text-sm">
-              {isCharging ? (
-                <BatteryCharging className="w-4 h-4 text-emerald-400" />
-              ) : (
-                <Battery className="w-4 h-4 text-neutral-400" />
-              )}
-              <span>Battery</span>
-            </div>
-            <span
-              className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
-                isCharging
-                  ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/40'
-                  : 'bg-neutral-800 text-neutral-300 border border-neutral-700'
-              }`}
-            >
-              {battery?.statusText || (isCharging ? 'Charging' : 'Discharging')}
-            </span>
-          </div>
-
+        <Card>
+          <CardHeader
+            icon={isCharging ? <BatteryCharging className="text-success" /> : <Battery />}
+            title="Battery"
+            action={
+              <Badge tone={isCharging ? 'success' : 'neutral'}>
+                {battery?.statusText || (isCharging ? 'Charging' : 'Discharging')}
+              </Badge>
+            }
+          />
           <div className="flex items-baseline gap-3 my-2">
-            <span className="text-3xl font-bold tracking-tight text-neutral-100">
+            <span className="text-3xl font-bold tracking-tight text-fg-strong tabular">
               {battery ? `${batteryLevel}%` : '--'}
             </span>
-            <span className="text-xs text-neutral-400 flex items-center gap-1">
-              <Thermometer className="w-3.5 h-3.5 text-neutral-500" />
+            <span className="text-xs text-fg-muted flex items-center gap-1">
+              <Thermometer className="w-3.5 h-3.5 text-fg-subtle" />
               {temp > 0 ? `${temp}°C` : 'Normal'}
             </span>
           </div>
+          <Progress
+            className="mt-4"
+            label="Battery level"
+            value={batteryLevel}
+            min={5}
+            tone={batteryLevel > 20 ? 'accent' : 'danger'}
+          />
+        </Card>
 
-          {/* Progress Bar */}
-          <div className="w-full bg-neutral-950 rounded-full h-2 mt-4 overflow-hidden border border-neutral-800">
-            <div
-              className={`h-2 rounded-full transition-all duration-500 ${
-                batteryLevel > 20 ? 'bg-neutral-200' : 'bg-red-500'
-              }`}
-              style={{ width: `${Math.max(5, Math.min(100, batteryLevel))}%` }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Storage Card */}
-        <div className="bg-neutral-900 border border-neutral-800 p-6 rounded-xl shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5 text-neutral-300 font-medium text-sm">
-              <HardDrive className="w-4 h-4 text-neutral-400" />
-              <span>Storage (/sdcard)</span>
-            </div>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-medium bg-neutral-800 text-neutral-300 border border-neutral-700">
-              {storage ? `${storage.free} free` : '--'}
-            </span>
-          </div>
-
+        <Card>
+          <CardHeader
+            icon={<HardDrive />}
+            title="Storage (/sdcard)"
+            action={<Badge>{storage ? `${storage.free} free` : '--'}</Badge>}
+          />
           <div className="flex items-baseline gap-2 my-2">
-            <span className="text-3xl font-bold tracking-tight text-neutral-100">
+            <span className="text-3xl font-bold tracking-tight text-fg-strong tabular">
               {storage ? `${storage.used}` : '--'}
             </span>
-            <span className="text-xs text-neutral-400">used of {storage?.total || '--'}</span>
+            <span className="text-xs text-fg-muted">used of {storage?.total || '--'}</span>
           </div>
-
-          {/* Storage Bar */}
-          <div className="w-full bg-neutral-950 rounded-full h-2 mt-4 overflow-hidden border border-neutral-800">
-            <div
-              className="h-2 rounded-full bg-neutral-200 transition-all duration-500"
-              style={{ width: `${Math.max(2, Math.min(100, storage?.percent ?? 20))}%` }}
-            ></div>
-          </div>
-        </div>
+          <Progress
+            className="mt-4"
+            label="Storage used"
+            value={storage?.percent ?? 20}
+            min={2}
+          />
+        </Card>
       </div>
 
-      {/* System Information Card */}
-      <div className="bg-neutral-900 border border-neutral-800 p-6 rounded-xl shadow-sm">
-        <div className="flex items-center gap-2.5 text-neutral-300 font-medium text-sm mb-4">
-          <Cpu className="w-4 h-4 text-neutral-400" />
-          <span>System Information</span>
-        </div>
-
+      {/* System information */}
+      <Card>
+        <CardHeader icon={<Cpu />} title="System Information" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-neutral-950 border border-neutral-800 p-3.5 rounded-lg">
-            <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
-              <Layers className="w-3.5 h-3.5" />
-              Android Version
-            </div>
-            <p className="text-sm font-semibold text-neutral-200">
-              {systemInfo?.androidVersion || 'Android'}
-            </p>
-          </div>
-
-          <div className="bg-neutral-950 border border-neutral-800 p-3.5 rounded-lg">
-            <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
-              <AlertCircle className="w-3.5 h-3.5" />
-              Build ID
-            </div>
-            <p className="text-sm font-semibold text-neutral-200 truncate font-mono">
-              {systemInfo?.buildId || 'N/A'}
-            </p>
-          </div>
-
-          <div className="bg-neutral-950 border border-neutral-800 p-3.5 rounded-lg">
-            <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1">
-              <Clock className="w-3.5 h-3.5" />
-              Uptime
-            </div>
-            <p className="text-sm font-semibold text-neutral-200">{systemInfo?.uptime || '--'}</p>
-          </div>
+          <InfoTile icon={<Layers />} label="Android Version" value={systemInfo?.androidVersion || 'Android'} />
+          <InfoTile icon={<AlertCircle />} label="Build ID" value={systemInfo?.buildId || 'N/A'} mono />
+          <InfoTile icon={<Clock />} label="Uptime" value={systemInfo?.uptime || '--'} />
         </div>
-      </div>
+      </Card>
 
-      {/* Reboot Confirmation Modal */}
-      {showRebootModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-3 text-red-400">
-              <Power className="w-5 h-5" />
-              <h3 className="text-base font-bold text-neutral-100">Reboot Headset?</h3>
-            </div>
-            <p className="text-xs text-neutral-400 leading-relaxed">
-              Your Meta Quest will restart now. The USB connection will be interrupted until the
-              headset boots back up.
-            </p>
-            <div className="flex justify-end gap-2.5 pt-2">
-              <button
-                onClick={() => setShowRebootModal(false)}
-                className="px-3.5 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-medium rounded-lg transition-colors border border-neutral-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  setShowRebootModal(false);
-                  reboot();
-                }}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-lg transition-colors"
-              >
-                Reboot Now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={showRebootModal}
+        onClose={() => setShowRebootModal(false)}
+        title="Reboot Headset?"
+        icon={<Power />}
+        iconClassName="text-danger"
+        footer={
+          <>
+            <Button onClick={() => setShowRebootModal(false)}>Cancel</Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setShowRebootModal(false);
+                reboot();
+              }}
+            >
+              Reboot Now
+            </Button>
+          </>
+        }
+      >
+        <p className="text-xs text-fg-muted leading-relaxed">
+          Your Meta Quest will restart now. The USB connection will be interrupted until the headset
+          boots back up.
+        </p>
+      </Modal>
     </div>
   );
 };

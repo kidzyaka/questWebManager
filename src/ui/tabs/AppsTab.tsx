@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../app/store';
 import type { AppPackage } from '../../services/pm';
+import { Button } from '../kit';
 
 export const AppsTab: React.FC = () => {
   const { pmService } = useStore();
@@ -159,19 +160,19 @@ export const AppsTab: React.FC = () => {
       />
 
       {/* Toolbar & Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-900 border border-neutral-800 p-3 rounded-xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-line p-3 rounded-card shadow-card">
         {/* Filter Tabs */}
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setFilterType('user')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 ${
               filterType === 'user'
-                ? 'bg-neutral-800 text-white border border-neutral-700'
-                : 'bg-neutral-950 text-neutral-400 hover:text-neutral-200 border border-neutral-800'
+                ? 'bg-raised text-fg-strong border border-line-strong'
+                : 'bg-canvas text-fg-muted hover:text-fg border border-line'
             }`}
           >
             <span>User Apps</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-900 text-neutral-300">
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-surface text-fg-secondary">
               {userAppsCount}
             </span>
           </button>
@@ -180,12 +181,12 @@ export const AppsTab: React.FC = () => {
             onClick={() => setFilterType('system')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 ${
               filterType === 'system'
-                ? 'bg-neutral-800 text-white border border-neutral-700'
-                : 'bg-neutral-950 text-neutral-400 hover:text-neutral-200 border border-neutral-800'
+                ? 'bg-raised text-fg-strong border border-line-strong'
+                : 'bg-canvas text-fg-muted hover:text-fg border border-line'
             }`}
           >
             <span>System Apps</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-900 text-neutral-300">
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-surface text-fg-secondary">
               {systemAppsCount}
             </span>
           </button>
@@ -194,41 +195,41 @@ export const AppsTab: React.FC = () => {
         {/* Search & Actions */}
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search packages..."
-              className="bg-neutral-950 border border-neutral-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none focus:border-neutral-600 w-44 sm:w-56"
+              className="bg-canvas border border-line rounded-lg pl-8 pr-3 py-1.5 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-line-strong w-44 sm:w-56"
             />
           </div>
 
           <button
             onClick={loadApps}
             title="Refresh list"
-            className="p-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 rounded-lg border border-neutral-700 transition-colors"
+            className="p-2 bg-raised hover:bg-overlay text-fg-secondary rounded-lg border border-line-strong transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-neutral-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-fg-muted' : ''}`} />
           </button>
 
-          <button
+          <Button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-neutral-100 hover:bg-white text-neutral-900 text-xs font-medium rounded-lg transition-colors shadow-sm"
+            variant="primary" size="sm"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Install APK</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Action Toast Feedback */}
       {actionFeedback && (
         <div
-          className={`p-3 rounded-xl border text-xs flex items-center justify-between ${
+          className={`p-3 rounded-card border text-xs flex items-center justify-between ${
             actionFeedback.isError
-              ? 'bg-red-950/40 border-red-900/40 text-red-400'
-              : 'bg-emerald-950/40 border-emerald-900/40 text-emerald-300'
+              ? 'bg-danger/10 border-danger/25 text-danger'
+              : 'bg-success/10 border-success/25 text-success'
           }`}
         >
           <span>{actionFeedback.msg}</span>
@@ -239,54 +240,54 @@ export const AppsTab: React.FC = () => {
       )}
 
       {/* Apps Table */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-neutral-300">
-            <thead className="bg-neutral-950/60 text-[10px] uppercase tracking-wider text-neutral-500 border-b border-neutral-800">
+          <table className="w-full text-left text-xs text-fg-secondary">
+            <thead className="bg-canvas/60 text-[10px] uppercase tracking-wider text-fg-subtle border-b border-line">
               <tr>
                 <th className="px-5 py-3">Application</th>
                 <th className="px-5 py-3 w-56">Path</th>
                 <th className="px-5 py-3 w-36 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/60">
+            <tbody className="divide-y divide-line/60">
               {loading && apps.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-5 py-8 text-center text-neutral-500">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-neutral-400" />
+                  <td colSpan={3} className="px-5 py-8 text-center text-fg-subtle">
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-fg-muted" />
                     Loading applications...
                   </td>
                 </tr>
               ) : filteredApps.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-5 py-8 text-center text-neutral-500">
+                  <td colSpan={3} className="px-5 py-8 text-center text-fg-subtle">
                     No applications found
                   </td>
                 </tr>
               ) : (
                 filteredApps.map((app) => (
-                  <tr key={app.packageName} className="hover:bg-neutral-800/40 transition-colors group">
+                  <tr key={app.packageName} className="hover:bg-raised/40 transition-colors group">
                     <td className="px-5 py-2.5 flex items-center gap-3">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           app.isSystem
-                            ? 'bg-neutral-800 text-neutral-500'
-                            : 'bg-neutral-800 text-neutral-300 border border-neutral-700'
+                            ? 'bg-raised text-fg-subtle'
+                            : 'bg-raised text-fg-secondary border border-line-strong'
                         }`}
                       >
                         <Package className="w-4 h-4" />
                       </div>
                       <div className="truncate max-w-sm sm:max-w-md">
-                        <p className="font-medium text-neutral-200 group-hover:text-white transition-colors truncate text-xs">
+                        <p className="font-medium text-fg group-hover:text-fg-strong transition-colors truncate text-xs">
                           {app.packageName}
                         </p>
-                        <span className="text-[9px] uppercase font-medium text-neutral-500">
+                        <span className="text-[9px] uppercase font-medium text-fg-subtle">
                           {app.isSystem ? 'System' : 'Third-Party'}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-5 py-2.5 text-[11px] text-neutral-500 font-mono truncate max-w-xs">
+                    <td className="px-5 py-2.5 text-[11px] text-fg-subtle font-mono truncate max-w-xs">
                       {app.apkPath}
                     </td>
 
@@ -296,7 +297,7 @@ export const AppsTab: React.FC = () => {
                           onClick={() => handleLaunch(app)}
                           disabled={actionLoading === app.packageName}
                           title="Launch on headset"
-                          className="p-1 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded transition-colors"
+                          className="p-1 hover:bg-raised text-fg-muted hover:text-fg-strong rounded transition-colors"
                         >
                           <Play className="w-3.5 h-3.5" />
                         </button>
@@ -304,7 +305,7 @@ export const AppsTab: React.FC = () => {
                           onClick={() => handleForceStop(app)}
                           disabled={actionLoading === app.packageName}
                           title="Force stop"
-                          className="p-1 hover:bg-neutral-800 text-neutral-400 hover:text-amber-400 rounded transition-colors"
+                          className="p-1 hover:bg-raised text-fg-muted hover:text-warning rounded transition-colors"
                         >
                           <Square className="w-3.5 h-3.5" />
                         </button>
@@ -312,7 +313,7 @@ export const AppsTab: React.FC = () => {
                           onClick={() => setUninstallTarget(app)}
                           disabled={actionLoading === app.packageName}
                           title={app.isSystem ? 'Hide system app' : 'Uninstall app'}
-                          className="p-1 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 rounded transition-colors"
+                          className="p-1 hover:bg-raised text-fg-muted hover:text-danger rounded transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -328,20 +329,20 @@ export const AppsTab: React.FC = () => {
 
       {/* APK Installation Modal */}
       {installing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm animate-fade-in p-4">
+          <div className="bg-surface border border-line rounded-card p-6 max-w-md w-full shadow-pop animate-pop-in space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Package className="w-5 h-5 text-neutral-300" />
+                <Package className="w-5 h-5 text-fg-secondary" />
                 <div>
-                  <h3 className="text-sm font-bold text-neutral-100">APK Sideload</h3>
-                  <p className="text-xs text-neutral-400 truncate max-w-xs">{installFileName}</p>
+                  <h3 className="text-sm font-bold text-fg">APK Sideload</h3>
+                  <p className="text-xs text-fg-muted truncate max-w-xs">{installFileName}</p>
                 </div>
               </div>
               {installResult && (
                 <button
                   onClick={() => setInstalling(false)}
-                  className="text-neutral-500 hover:text-neutral-300"
+                  className="text-fg-subtle hover:text-fg-secondary"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -350,18 +351,18 @@ export const AppsTab: React.FC = () => {
 
             {!installResult ? (
               <div className="space-y-2.5 py-1">
-                <div className="flex justify-between text-xs text-neutral-400">
+                <div className="flex justify-between text-xs text-fg-muted">
                   <span className="flex items-center gap-2">
-                    <RefreshCw className="w-3 h-3 animate-spin text-neutral-300" />
+                    <RefreshCw className="w-3 h-3 animate-spin text-fg-secondary" />
                     {installStage === 'uploading'
                       ? 'Uploading APK to headset...'
                       : 'Installing on device...'}
                   </span>
                   <span>{installStage === 'uploading' ? `${installProgress}%` : ''}</span>
                 </div>
-                <div className="w-full bg-neutral-950 rounded-full h-2 overflow-hidden border border-neutral-800">
+                <div className="w-full bg-canvas rounded-full h-2 overflow-hidden border border-line">
                   <div
-                    className="h-2 rounded-full bg-neutral-200 transition-all duration-200"
+                    className="h-2 rounded-full bg-accent transition-all duration-200"
                     style={{
                       width: installStage === 'uploading' ? `${installProgress}%` : '100%',
                     }}
@@ -372,26 +373,26 @@ export const AppsTab: React.FC = () => {
               <div
                 className={`p-3.5 rounded-lg text-xs border space-y-2 ${
                   installResult.success
-                    ? 'bg-emerald-950/40 border-emerald-800/50 text-emerald-300'
-                    : 'bg-red-950/40 border-red-800/50 text-red-300'
+                    ? 'bg-success/10 border-success/35 text-success'
+                    : 'bg-danger/10 border-danger/35 text-danger'
                 }`}
               >
                 <div className="flex items-center gap-2 font-semibold">
                   {installResult.success ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <CheckCircle2 className="w-4 h-4 text-success" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-red-400" />
+                    <AlertTriangle className="w-4 h-4 text-danger" />
                   )}
                   <span>{installResult.success ? 'Success' : 'Error'}</span>
                 </div>
-                <p className="text-neutral-300 break-words">{installResult.message}</p>
+                <p className="text-fg-secondary break-words">{installResult.message}</p>
                 <div className="flex justify-end pt-1">
-                  <button
+                  <Button
                     onClick={() => setInstalling(false)}
-                    className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium rounded-lg border border-neutral-700"
+                    variant="secondary" size="sm"
                   >
                     Done
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -401,33 +402,33 @@ export const AppsTab: React.FC = () => {
 
       {/* Uninstall Confirmation Modal */}
       {uninstallTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-2.5 text-red-400">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm animate-fade-in p-4">
+          <div className="bg-surface border border-line rounded-card p-6 max-w-md w-full shadow-pop animate-pop-in space-y-4">
+            <div className="flex items-center gap-2.5 text-danger">
               <Trash2 className="w-5 h-5" />
-              <h3 className="text-sm font-bold text-neutral-100">
+              <h3 className="text-sm font-bold text-fg">
                 {uninstallTarget.isSystem ? 'Hide System App?' : 'Uninstall App?'}
               </h3>
             </div>
-            <p className="text-xs text-neutral-400 leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Are you sure you want to {uninstallTarget.isSystem ? 'hide' : 'uninstall'}{' '}
-              <strong className="text-neutral-200 break-all">{uninstallTarget.packageName}</strong>?
+              <strong className="text-fg break-all">{uninstallTarget.packageName}</strong>?
               {uninstallTarget.isSystem &&
                 ' (System apps will be disabled for the primary user).'}
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
-              <button
+              <Button
                 onClick={() => setUninstallTarget(null)}
-                className="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-medium rounded-lg border border-neutral-700"
+                variant="secondary" size="sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleUninstall}
-                className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-lg"
+                variant="danger" size="sm"
               >
                 {uninstallTarget.isSystem ? 'Hide App' : 'Uninstall'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
