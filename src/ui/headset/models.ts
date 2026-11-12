@@ -45,12 +45,10 @@ export const HEADSETS: Record<HeadsetId, HeadsetModelInfo> = {
     url: '/models/quest-3s.glb',
     codenames: ['panther'],
     modelPattern: /quest\s*3\s*s/i,
-    // Source is posed lying on a table, visor turned to the left; the display stand is sliced off at optimise time.
-    yaw: 0.6,
     credit: {
-      title: 'Meta Quest 3S',
-      author: 'CMBC',
-      url: 'https://sketchfab.com/3d-models/meta-quest-3s-177e53c5be9d4afcb34955572d50521e',
+      title: 'Quest 3S with controllers',
+      author: 'OG_MATTER',
+      url: 'https://sketchfab.com/3d-models/quest-3s-with-controllers-448519e4ef0b40619592000db3729aaa',
       license: 'CC BY 4.0',
     },
   },
